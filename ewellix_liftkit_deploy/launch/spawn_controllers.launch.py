@@ -31,9 +31,7 @@ def generate_launch_description():
             "--controller-manager-timeout",
             "100",
             "-c",
-            "controller_manager",
-            "-t",
-            "joint_trajectory_controller/JointTrajectoryController",
+            "controller_manager"
         ],
     )
 

@@ -50,7 +50,6 @@ constexpr double Kd = 200.0;
 constexpr double Ki = 4000.0;
 constexpr double Ki_max = 10.0;
 constexpr double Ki_min = -1.0 * Ki_max / UP_TO_DOWN_SPEED_FACTOR;
-constexpr bool antiwindup = true;
 
 // max value to command for either of the motors
 constexpr int SPEED_HIGH_LIMIT = 100;  // As percentage of 100
@@ -151,6 +150,8 @@ bool SerialComTlt::startRs232Com()
     getColumnSize();
     // send the lift to the home position
     // setColumnSize(0.0);
+    control_toolbox::AntiWindupStrategy antiwindup;
+    antiwindup.set_type("back_calculation");
     pid_ = control_toolbox::Pid(Kp, Ki, Kd, Ki_max, Ki_min, antiwindup);
     pid_.reset();
     return true;
@@ -448,7 +449,7 @@ void SerialComTlt::comLoop()
 
       // command speed based on a PID controller as well as FF value
       double ff_speed = desired_velocity_ * FF_SCALE;
-      double fb_command = pid_.computeCommand(error, dt_read_);
+      double fb_command = pid_.compute_command(error, dt_read_);
       speed_command = static_cast<int>(fb_command + ff_speed);
 
       // The robot actually moves a lot faster going down for the same
